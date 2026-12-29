@@ -2,6 +2,6 @@ Review the last completed local day and any earlier gaps using only the evidence
 
 1. Identify the dates and sources actually covered. Mark unavailable or incomplete sources pending. An empty folder is not proof that nothing happened.
 2. Start at `Knowledge/Index.md`. Match evidence to the relevant project and existing entries. Treat a repeated session or lesson as one source. Separate proposals, accepted decisions, verified results, and unresolved questions.
-3. For a durable finding, record the date, reason, evidence, and a safe source reference. Keep competing claims visible. Do not promote a model's unsupported claim to a verified fact.
-4. With permission, update the project note and its index link. If a note changed while you were working, stop that edit and report the conflict. Without write authorization, return a proposed entry instead.
+3. For a durable finding, record the date, reason, evidence, and a safe source reference. Keep competing claims visible. Keep proposed fixes as candidates until a targeted check verifies the claimed fix.
+4. With permission, update the project note and its index link. Keep replaced decisions in place as superseded and link them to the dated replacement. Advance each source's review checkpoint only after its findings and coverage are durably saved. Leave unavailable, incomplete, conflicting, or unsaved work pending. If a note changed while you were working, stop that edit and report the conflict. Without write authorization, return a proposed entry instead.
 5. Report coverage, changes, pending sources, and unresolved conflicts only to me. Do not run project commands, contact other bots, publish, or synchronize anything.

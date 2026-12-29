@@ -1,12 +1,8 @@
 # Inventory demo
 
-## Keep an explicit zero
+## Earlier prototype: replace zero with the suggestion
+<!-- memory: superseded -->
+**Fictional example · 2026-01-05 · Superseded on 2026-01-12.** In the prototype, an explicit zero was treated as missing: the suggestion of 6 was saved instead. Source: synthetic prototype case `inventory-demo-00`.
 
-**Fictional example · 2026-01-12 · Accepted**
-
-- **Decision:** Use the suggested quantity only when the input is missing. Keep an explicit zero in both single-row and batch saves.
-- **Reason:** Zero means the shelf is empty. Replacing it with the suggestion records stock that doesn't exist.
-- **Evidence:** In a sample case with a suggested quantity of 6, entering 0 saved 0 in both paths. Omitting the quantity saved 6.
-- **Source:** Synthetic acceptance case `inventory-demo-01`, described above. No production data or live test is implied.
-
-For a later change, add a dated decision with its source and say which earlier decision it supersedes.
+## Current rule: keep an explicit zero
+**Fictional example · 2026-01-12 · Accepted.** Keep an explicit zero in both single-row and batch saves. Zero means the shelf is empty; replacing it with a suggestion records stock that doesn't exist. Use the suggested quantity only when input is missing. In synthetic acceptance case `inventory-demo-01`, entering 0 saved 0 in both paths; omitting it saved the suggestion of 6. This decision supersedes the prototype rule above.

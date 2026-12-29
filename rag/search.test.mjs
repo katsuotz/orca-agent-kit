@@ -4,7 +4,7 @@ import { copyFileSync, linkSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, wr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { search } from './search.mjs';
+import { passages, search } from './search.mjs';
 
 function notebook(t) {
   const home = mkdtempSync(join(tmpdir(), 'notebook-'));
@@ -16,6 +16,65 @@ function notebook(t) {
   return home;
 }
 
+test('lifecycle limits which paragraphs enter either retrieval mode', t => {
+  const root = join(notebook(t), 'Knowledge');
+  const file = join(root, 'Projects', 'Lifecycle.md');
+  writeFileSync(file, [
+    'Unmarked.',
+    '',
+    '<!-- memory: superseded -->',
+    'Superseded.',
+    '',
+    'Same superseded section after a blank line.',
+    '',
+    '<!-- memory: archived -->',
+    'Archived.',
+    '',
+    '<!-- memory: candidate -->',
+    'Candidate.',
+    '',
+    '```md',
+    '# Not a heading',
+    '<!-- memory: active -->',
+    '```',
+    'Still a candidate.',
+    '',
+    '<!-- memory: active -->',
+    'Explicitly active.',
+    '',
+    '<!-- memory: disputed -->',
+    'Disputed.',
+    '',
+    '## Reset',
+    'Active after heading.',
+    '',
+    '<!-- memory: expired -->',
+    'Expired.',
+    '',
+    '<!-- memory: archived until=2000-01-01 -->',
+    'Expired archive.',
+    '',
+    '<!-- memory: active until=9999-02-30 -->',
+    'Invalid date.',
+    '',
+    '<!-- memory: active until=9999-12-31 -->',
+    'Future deadline.',
+    '',
+    'Neither this line',
+    'nor this line <!-- memory: disputed --> belongs in the index.',
+    '',
+    'Still hidden.',
+  ].join('\n'));
+  const texts = options => [...passages(root, options)]
+    .filter(({ ref }) => ref.startsWith('Projects/Lifecycle.md:'))
+    .map(({ text }) => text);
+  const visible = ['Explicitly active.', 'Active after heading.', 'Future deadline.'];
+  assert.deepEqual(texts(), ['Unmarked.', ...visible]);
+  assert.deepEqual(texts({ history: true }), [
+    'Unmarked.', 'Superseded.', 'Same superseded section after a blank line.', 'Archived.', ...visible,
+  ]);
+});
+
 test('Indonesian question retrieves the English decision without leaking hidden or linked notes', async t => {
   const home = notebook(t);
   const root = join(home, 'Knowledge');
@@ -25,7 +84,7 @@ test('Indonesian question retrieves the English decision without leaking hidden 
   linkSync(outside, join(root, 'Projects', 'Copy.md'));
   writeFileSync(join(root, 'Projects', '.private.md'), question);
   symlinkSync(home, join(root, 'Solutions'), 'junction');
-  assert.deepEqual(await search(root, question), ['Projects/Inventory.md:3', 'Projects/Calendar.md:1']);
+  assert.deepEqual(await search(root, question), ['Projects/Inventory.md:8']);
   await assert.rejects(search(root, '***'), /short question/);
   await assert.rejects(search(root, 'a'.repeat(301)), /short question/);
 });
@@ -47,6 +106,12 @@ test('the optional extension only returns references inside its own home', async
   }
   assert.equal(await ask(question, tmpdir()), undefined);
   const result = await ask(`[Orca: if you asked your owner a question in this chat earlier]\n\n${question}`);
-  assert.match(result.message.content, /Knowledge\/Projects\/Inventory.md:3/);
-  assert.doesNotMatch(result.message.content, /empty shelf|inventory-demo-01/);
+  assert.match(result.message.content, /Knowledge\/Projects\/Inventory.md:8/);
+  assert.doesNotMatch(result.message.content, /Inventory\.md:5|empty shelf|inventory-demo-01/);
+
+  const historical = await ask('History: How did the original prototype handle a zero quantity?');
+  assert.match(historical?.message.content ?? '', /Knowledge\/Projects\/Inventory.md:5/);
+  assert.doesNotMatch(historical.message.content, /treated as missing|inventory-demo-00/);
+
+  assert.equal(await ask('Who decided to paint the ceiling of the Sistine Chapel?'), undefined);
 });
