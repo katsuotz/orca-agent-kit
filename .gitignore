@@ -12,3 +12,9 @@
 !/bots/archivist/Knowledge/Projects/Inventory.md
 !/reviews/daily.md
 !/reviews/weekly.md
+!/rag/package.json
+!/rag/package-lock.json
+!/rag/download.mjs
+!/rag/search.mjs
+!/rag/search.test.mjs
+!/rag/lookup.mjs

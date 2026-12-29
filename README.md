@@ -2,7 +2,7 @@
 
 Four reusable `SOUL.md` templates for [Orca](https://orca.dev/), a project notebook, and a review routine for [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi). Start with Architect for coding or Archivist for notes. The bots work independently; you don't need all four.
 
-This is a set of instructions, not a system image or an installer. It contains no accounts, live bot profiles, chat history, model weights, or credentials. Copy the templates into **private** bot homes. Keep your working data out of this checkout.
+The templates work on their own. An optional [local RAG example](#try-local-retrieval) lets Archivist find supporting lines in Markdown. This kit contains no accounts, live bot profiles, chat history, model weights, or credentials. Copy the templates into **private** bot homes. Keep your working data out of this checkout.
 
 ## Who talks to whom
 
@@ -45,11 +45,57 @@ flowchart TD
     Evidence[Approved excerpts and decisions] --> Review
     A -->|Authorized note or proposal| Notes[Canonical Knowledge folder]
     Review -->|Curated updates| Notes
-    Notes -->|Index and source references| Next[Next project session]
+    Notes -->|Approved sections| Search[Optional local hybrid search]
+    Search -->|File and line references| Next[Verify the original before answering]
+    Notes -->|Index and source text| Next
     Notes -.->|Optional one-way sync| Mirror[Private read-only mirror]
 ```
 
-**Project memory** answers “what helped here before?” **Knowledge** answers “what did we decide, when, and why?” They are separate. A retained turn isn't a decision. Auto-Learn doesn't publish a note, and copying the notebook doesn't transfer a memory database.
+### Memory, Auto-Learn, Knowledge and RAG
+
+| Layer | What it does | One inventory bug, four roles |
+| --- | --- | --- |
+| Memory (Mnemopi) | Stores project experience and lessons. | The agent tried saving `0` in a batch and observed `6` instead. |
+| Auto-Learn | Extracts a reusable lesson from a turn and can save it to memory. | “Check for missing input rather than testing truthiness.” |
+| Knowledge | Records a decision that a person or authorized curator has checked and dated. | The accepted rule is to preserve `0` in single and batch saves. |
+| RAG | Retrieves relevant evidence while answering a question. | “Why keep zero?” leads to the note explaining that zero means an empty shelf. |
+
+A saved lesson isn't an accepted decision. Turning off retrieval leaves the notes intact. Copying the notebook doesn't transfer a memory database.
+
+## Try local retrieval
+
+This retrieval-augmented generation (RAG) example searches the notebook, not the agent's conversation history. It doesn't edit notes or train a model.
+
+Use Node.js 24.12+ with npm on a CPU supported by ONNX Runtime. From the repository root:
+
+```sh
+cd rag
+npm ci --ignore-scripts
+npm run models
+npm test
+node search.mjs ../bots/archivist/Knowledge "Mengapa stok kosong tidak boleh diganti?"
+```
+
+Look for `Projects/Inventory.md:3`. Open that section: zero means an empty shelf, while a missing quantity uses the suggestion. Try `inventory-demo-01` for an exact match. The CLI returns **references**, not a generated answer. It reads small Markdown notes under `Projects/` and `Solutions/` only, skips links and hidden entries, and builds an in-memory index per invocation. Use a small, dedicated notebook containing only material approved for the agent. No profiles, databases, other bots or network services are needed for search.
+
+```mermaid
+flowchart LR
+    Q[Question + approved sections] --> F[SQLite FTS5 / BM25]
+    Q --> E[BGE-M3 embeddings]
+    F --> R[Reciprocal rank fusion]
+    E --> R
+    R --> M[mMARCO reranker]
+    M --> C[Up to three citations]
+    C --> A[Archivist checks original lines]
+```
+
+Setup downloads about 721 MB of pinned [BGE-M3](https://huggingface.co/onnx-community/bge-m3-ONNX) and [mMARCO](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1) files from Hugging Face and checks SHA-256. Check the model publishers' terms separately. Search runs offline on CPU. To remove the local weights, remove `rag/models/` in your copy.
+
+### Optional automatic lookup in OMP
+
+In a **private Archivist home**, put the prepared `rag/` folder beside `Knowledge/`. Copy [lookup.mjs](rag/lookup.mjs) to **`.omp/extensions/lookup.js`** there, not into your global extensions. Use the `.js` suffix so OMP discovers the extension. Enable only for a trusted project, then start a fresh OMP chat in that home. Ask “What did we decide about zero inventory?” Check the supplied references and the answer against the note. A greeting should do nothing. Remove the extension and start a new chat to disable automatic lookup.
+
+The extension looks for short English or Indonesian history questions. It runs the same CLI and adds only matching relative paths and line numbers to the turn. Those references and any lines the agent opens may reach your model provider. **Do not enable this for private filenames or notes your provider must not see.** There is no background crawler or shared index. Give each bot a separate authorized notebook and enforce access with OS permissions. Use the index manually for unsupported prompts or unavailable search.
 
 ### Optional OMP settings
 
