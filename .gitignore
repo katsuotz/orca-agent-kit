@@ -1,0 +1,14 @@
+# Keep runtime profiles, private notes and local settings out of this template repo.
+*
+!*/
+!/.gitignore
+!/LICENSE
+!/README.md
+!/bots/architect/SOUL.md
+!/bots/archivist/SOUL.md
+!/bots/sentinel/SOUL.md
+!/bots/treasurer/SOUL.md
+!/bots/archivist/Knowledge/Index.md
+!/bots/archivist/Knowledge/Projects/Inventory.md
+!/reviews/daily.md
+!/reviews/weekly.md
