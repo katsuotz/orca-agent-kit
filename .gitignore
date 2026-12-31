@@ -18,3 +18,6 @@
 !/rag/search.mjs
 !/rag/search.test.mjs
 !/rag/lookup.mjs
+!/skills/memory-audit/SKILL.md
+!/skills/memory-audit/scan.js
+!/skills/memory-audit/scan.test.js

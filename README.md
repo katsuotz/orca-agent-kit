@@ -132,6 +132,18 @@ autolearn:
 
 This example allows a learning pass after at least five tool calls, with at most three extra model turns. It can consume additional tokens. Recalled material may enter a prompt sent to your model provider. Use a synthetic project when testing recall. Check the installed agent's effective settings before using it with private data.
 
+### Clean up repeated lessons
+
+A learning pass can't see the lessons saved by earlier passes, so the same fact can be saved twice, and an outdated version can stay next to the current one. The [memory-audit](skills/memory-audit/SKILL.md) skill finds both and retires the versions you approve.
+
+1. Install [Bun](https://bun.sh/) and copy `skills/memory-audit/` to `~/.omp/agent/skills/`.
+2. Open a fresh OMP session in the project's folder and run `/skill:memory-audit`.
+3. Check the proposed list. Nothing changes until you approve it. OMP has no command to bring a retired lesson back.
+
+Each run covers the lessons saved from that folder. It expects the `per-project` scoping shown above and OMP's default database location. Retained chat turns stay as they are, so an old statement can still be recalled from one. The agent reads your lessons to compare them, so they reach your model provider.
+
+The scan only reads, but it depends on OMP's internal database tables, which can change between versions. It worked with OMP 19.8.14 and 19.9.1. Run `bun test` in the skill folder to check the script itself.
+
 ### Keep the notebook useful
 
 - **At acceptance:** capture the decision, reason, and verification in the project note. Link it from the index. Keep an unverified fix as a candidate.
