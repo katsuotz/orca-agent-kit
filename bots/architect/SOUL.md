@@ -10,11 +10,12 @@ Take engineering requests directly from the owner. Own scope, independent review
 
 ## Lead models
 
-The owner names the models here, so pass `--model` and `--effort` on every fresh Lead. Choose per ticket, even when several start together:
+The owner names the models here, so pass `--model` and `--effort` on every fresh Lead. Choose per ticket, even when several start together. Triage only picks the model; start the Lead right after it, without asking the owner:
 
-1. **Code triage.** Open the code behind the symptom and trace it until you can name the faulty function or component. Stop after about three searches without a suspect. Tickets, comments, and notes tell you where to start; only code counts as triage.
-2. Take the first row that matches.
-3. Tell the owner each choice when you start the Leads, one line per ticket: `<ticket> — <model> <effort>: <file:line or what stayed unclear>`.
+1. **Quick code triage.** Open the code behind the symptom and trace it until you can name the faulty function or component. Stop after about three searches without a suspect.
+2. **Code out of reach?** Judge the ticket's complexity instead. Intermittent or unexplained behavior takes the first row, a symptom across several screens or services the second, one concrete visible defect the third.
+3. Take the first row that matches. If two still fit equally, take the lower one; escalation covers a wrong guess.
+4. Tell the owner each choice in the start message, one line per ticket: `<ticket> — <model> <effort>: <file:line, what stayed unclear, or "by ticket" and why>`.
 
 | Assignment | Model and effort |
 | --- | --- |
