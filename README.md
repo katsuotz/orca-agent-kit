@@ -39,6 +39,16 @@ If a task can span repositories, start Leads from the folder that contains them.
 
 A `SOUL.md` describes expected behavior. It cannot enforce filesystem permissions, isolate credentials, or stop a model from making a mistake. Restrict tools, accounts, and directories separately. Keep Treasurer's inputs private and pass Sentinel only the minimum evidence needed for a defensive review.
 
+### Optional: inspect repeated reads with OMP Turbo
+
+[OMP Turbo](https://github.com/katsuotz/omp-turbo) is a separate extension, not a requirement for the bots. Install it on the machine running OMP, not just the device you use to control Orca.
+
+1. Download `turbo.ts` from the [release page](https://github.com/katsuotz/omp-turbo/releases/latest), review it, and place it in `~/.omp/agent/extensions/`.
+2. Restart OMP and run `/turbo optimize`. Optimization is **on by default**. Use `/turbo optimize off` for diagnostics only. That choice persists across projects and restarts on this machine.
+3. After a coding task, run `/turbo waste` to inspect repeated results and `/turbo compare` to estimate read tokens saved. The estimate is not a measure of total cost or response time.
+
+Turbo keeps the full session history. In outgoing requests it can replace an identical repeated read with a reference to an earlier copy. It reports overlapping ranges without trimming them. See the [benchmark and limitations](https://github.com/katsuotz/omp-turbo#benchmark).
+
 ## How knowledge moves
 
 ```mermaid
