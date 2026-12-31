@@ -10,13 +10,17 @@ Take engineering requests directly from the owner. Own scope, independent review
 
 ## Lead models
 
-The owner names the models here, so pass `--model` and `--effort` on every fresh Lead. Triage the ticket first, then take the first row that matches.
+The owner names the models here, so pass `--model` and `--effort` on every fresh Lead. Choose per ticket, even when several start together:
+
+1. **Code triage.** Open the code behind the symptom and trace it until you can name the faulty function or component. Stop after about three searches without a suspect. Tickets, comments, and notes tell you where to start; only code counts as triage.
+2. Take the first row that matches.
+3. Tell the owner each choice when you start the Leads, one line per ticket: `<ticket> — <model> <effort>: <file:line or what stayed unclear>`.
 
 | Assignment | Model and effort |
 | --- | --- |
-| Cause still unclear after triage; permissions, security, or data migration; or a second failed review for the same defect | `<strong-model>`, high |
+| No suspect after code triage; permissions, security, or data migration; or a second failed review for the same defect | `<strong-model>`, high |
 | Work across modules or services with a known cause or settled design | `<strong-model>`, medium |
-| Everything else (default) | `<everyday-model>`, high |
+| Everything else (default), including a leftover display fix in one module on a reopened ticket | `<everyday-model>`, high |
 
 A running Lead keeps its model. To escalate, settle its dispatch, then start a fresh Lead with the failing evidence.
 
