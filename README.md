@@ -140,19 +140,23 @@ memory:
 mnemopi:
   scoping: per-project
   autoRecall: true
-  autoRetain: true
+  autoRetain: false
 autolearn:
   enabled: true
-  autoContinue: true
-  minToolCalls: 5
-  maxTurns: 3
+  autoContinue: false
 ```
 
-This example allows a learning pass after at least five tool calls, with at most three extra model turns. It can consume additional tokens. Recalled material may enter a prompt sent to your model provider. Use a synthetic project when testing recall. Check the installed agent's effective settings before using it with private data.
+This keeps recall and Auto-Learn available during the main turn without automatically retaining conversations or starting a separate capture turn. The separate turn can save lessons but cannot call `recall` to check what already exists. Recalled material may reach your model provider. Check the effective settings in a synthetic project first.
+
+Add these rules to your private agent instructions if you want the agent to review lessons before saving them. The YAML alone does not enforce them.
+
+- Run `recall` on the topic first. Save one reusable fact with its source and scope. Skip duplicates, temporary status, guesses, secrets, and permissions inferred from a task.
+- For a fix, explain the cause and show that the same check failed before the edit and passed afterward. A passing retry alone proves nothing.
+- Preserve the owner's meaning without adding restrictions or turning examples into rules. Create or update reusable skills only on direct request.
 
 ### Clean up repeated lessons
 
-A learning pass can't see the lessons saved by earlier passes, so the same fact can be saved twice, and an outdated version can stay next to the current one. The [memory-audit](skills/memory-audit/SKILL.md) skill finds both and retires the versions you approve.
+Similar wording can hide a change of decision, and different wording can hide a duplicate. The [memory-audit](skills/memory-audit/SKILL.md) skill groups candidates for review and retires only the versions you approve.
 
 1. Install [Bun](https://bun.sh/) and copy `skills/memory-audit/` to `~/.omp/agent/skills/`.
 2. Open a fresh OMP session in the project's folder and run `/skill:memory-audit`.
