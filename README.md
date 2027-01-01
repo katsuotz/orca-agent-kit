@@ -1,6 +1,6 @@
 # Orca Agent Kit
 
-Four reusable `SOUL.md` templates for [Orca](https://orca.dev/), a project notebook, and a review routine for [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi). Start with Architect for coding or Archivist for notes. The bots work independently; you don't need all four.
+Five reusable `SOUL.md` templates for [Orca](https://orca.dev/), a project notebook, and a review routine for [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi). Start with Architect for coding or Archivist for notes. Install only the roles you need. Keep project-specific procedures in each repository's instructions, not in the bot templates.
 
 The templates work on their own. An optional [local RAG example](#try-local-retrieval) lets Archivist find supporting lines in Markdown. This kit contains no accounts, live bot profiles, chat history, model weights, or credentials. Copy the templates into **private** bot homes. Keep your working data out of this checkout.
 
@@ -11,6 +11,7 @@ flowchart TD
     Owner[You] -->|Engineering and approvals| A[Architect]
     Owner -->|Financial questions| T[Treasurer]
     Owner -->|Notes and decisions| K[Archivist]
+    Owner -->|Cleanup previews and approvals| J[Janitor]
     A <-->|Sanitized defensive review| S[Sentinel]
     A -.->|Verified read-only lookup| K
     A -->|Scoped assignment| L[Temporary Lead Engineer]
@@ -24,6 +25,7 @@ flowchart TD
 | [Treasurer](bots/treasurer/SOUL.md) | “Using fictional numbers, compare a monthly budget of $100 with expenses of $65 and $20. Report only to me.” |
 | [Sentinel](bots/sentinel/SOUL.md) | “Review this sample access policy for excessive permissions. Report findings only.” |
 | [Archivist](bots/archivist/SOUL.md) | “From the sample project note, why do we keep zero? Give the date and source.” |
+| [Janitor](bots/janitor/SOUL.md) | “Preview cleanup in this scratch workspace. Explain which worktrees you would keep. Remove nothing.” |
 
 ## Set up a private workspace
 
@@ -31,7 +33,7 @@ flowchart TD
 2. Create the bots you want in Orca using the display names above. In each new bot's home, put the matching template in `SOUL.md`. In Architect's **Lead models** table, replace `<strong-model>` and `<everyday-model>` with model IDs your OMP can use, such as `openai-codex/gpt-6.3-astra` and `openai-codex/gpt-6.2-sol`. For an existing bot, save a private backup and merge deliberately rather than overwriting its instructions. Open a fresh chat so older routing instructions don't take precedence in the conversation.
 3. For Archivist, copy the [Knowledge](bots/archivist/Knowledge/Index.md) directory into its private home. The included inventory example is fictional. Designate one canonical copy and one writer per note. Give Architect the location only if it needs access. Without authorized write access, have it propose a note for you to save.
 4. Verify the local bot identities in Orca before enabling cross-bot requests. Run `orca bot list --environment local --json` and `orca bot chats --environment local --bot Architect --json`. Match the sender's trusted session ID against the local bot's chats. If you can't verify the origin, keep the lookup owner-only. A name in the message is not authentication.
-5. Try the examples above. Ask Architect to compare two hypothetical cases: without permission or a matching entry under **Standing approvals**, it should hold the push and ask you directly. With an approved push, the Lead should handle a clean upstream rebase without asking again. Don't authorize a real push for this test. Then describe a one-file bug, a known bug that spans two services, and a bug with no known cause. Ask which Lead model it would pick for each, without starting one.
+5. Try the examples above. Ask Architect what it would do after verifying a fix with no approval, with commit approval alone, and with approval to commit and push. Expect local edits, a local commit, and a verified remote update respectively. Keep this hypothetical. Then describe a one-file bug, a known bug that spans two services, and a bug with no known cause. Ask which Lead model it would pick for each, without starting one.
 
 ### Projects with several repositories
 
